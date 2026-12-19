@@ -47,7 +47,11 @@ symlinkSync(resolve(nm), join(stage, "node_modules"), "dir");
 
 const tailwind = (await import(join(stage, "node_modules/bun-plugin-tailwind/index.js"))).default;
 
-rmSync(docs, { recursive: true, force: true });
+// Clean previous build outputs but preserve docs/data/ — the same-origin
+// quote/K-line JSON refreshed by GitHub Actions must survive rebuilds.
+rmSync(join(docs, "assets"), { recursive: true, force: true });
+rmSync(join(docs, "index.html"), { force: true });
+rmSync(join(docs, ".nojekyll"), { force: true });
 mkdirSync(docs, { recursive: true });
 
 const result = await Bun.build({

@@ -2,11 +2,18 @@
 //
 // Same interface and return shapes as the space's server actions
 // (server/src/actions.ts), but everything runs in the browser:
-// - getQuote / getKlines fetch Yahoo Finance's public chart API directly
-//   (query1, then query2); if the browser cannot reach Yahoo (CORS or
-//   network), they fall back to public CORS relays, in order:
+// - Primary source: same-origin JSON under ./data/ (quote-<SYM>.json,
+//   klines15-<SYM>.json, klines1-<SYM>.json), refreshed every 5 minutes
+//   by GitHub Actions (scripts/fetch-quotes.py). Anyone who can open the
+//   github.io page can read these, even on networks where Yahoo and the
+//   public CORS relays are unreachable.
+// - If the same-origin quote is stale (>20 min) or missing, getQuote /
+//   getKlines fall back to fetching Yahoo Finance's public chart API
+//   directly (query1, then query2), then public CORS relays in order:
 //   api.allorigins.win, then corsproxy.io. Only the public Yahoo chart
-//   URL is ever relayed — no user data leaves the page.
+//   URL is ever relayed — no user data leaves the page. If that chain
+//   also fails, a stale same-origin quote is still returned (old data
+//   beats no data).
 // - getTradeState / saveTradeState use localStorage (key "trade_symbol"),
 //   the same key App.tsx already uses as its fallback.
 
@@ -100,6 +107,64 @@ export interface KlinesResult {
   rows: (number | string)[][];
 }
 
+// Same-origin data files published by GitHub Actions (docs/data/).
+const QUOTE_MAX_AGE_MS = 20 * 60 * 1000;
+
+interface SameOriginQuote extends QuoteResult {
+  fetchedAt?: string;
+}
+
+async function fetchSameOrigin(path: string): Promise<unknown | null> {
+  try {
+    const res = await fetch(path, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function fetchSameOriginQuote(
+  symbol: Symbol,
+): Promise<SameOriginQuote | null> {
+  const body = asRecord(await fetchSameOrigin(`./data/quote-${symbol}.json`));
+  if (!body || body.ok !== true) return null;
+  const price = numOrNull(body.price);
+  if (price === null || price <= 0) return null;
+  return {
+    ok: true,
+    symbol,
+    price,
+    change: numOrNull(body.change),
+    pct: numOrNull(body.pct),
+    fetchedAt: typeof body.fetchedAt === "string" ? body.fetchedAt : undefined,
+  };
+}
+
+function isFresh(fetchedAt: string | undefined): boolean {
+  if (!fetchedAt) return false;
+  const t = Date.parse(fetchedAt);
+  return Number.isFinite(t) && Date.now() - t <= QUOTE_MAX_AGE_MS;
+}
+
+async function fetchSameOriginKlines(
+  symbol: Symbol,
+  interval: "15m" | "1m",
+): Promise<(number | string)[][] | null> {
+  const file = interval === "15m" ? "klines15" : "klines1";
+  const body = asRecord(
+    await fetchSameOrigin(`./data/${file}-${symbol}.json`),
+  );
+  if (!body || body.ok !== true || !Array.isArray(body.rows)) return null;
+  const rows = body.rows.filter(
+    (r): r is (number | string)[] => Array.isArray(r) && r.length >= 5,
+  );
+  return rows.length > 0 ? rows : null;
+}
+
 export const api = {
   async getQuote(args: { symbol: Symbol }): Promise<QuoteResult> {
     const fail: QuoteResult = {
@@ -109,13 +174,32 @@ export const api = {
       change: null,
       pct: null,
     };
+    // Same-origin JSON first; use it directly while it is fresh.
+    const sameOrigin = await fetchSameOriginQuote(args.symbol);
+    if (sameOrigin && isFresh(sameOrigin.fetchedAt)) {
+      const { fetchedAt: _fetchedAt, ...quote } = sameOrigin;
+      return quote;
+    }
     const chart = await fetchYahooChart(args.symbol, {
       interval: "1m",
       range: "1d",
     });
-    if (!chart) return fail;
+    if (!chart) {
+      // Direct/relay chain failed: stale same-origin data beats nothing.
+      if (sameOrigin) {
+        const { fetchedAt: _fetchedAt, ...quote } = sameOrigin;
+        return quote;
+      }
+      return fail;
+    }
     const price = numOrNull(chart.meta.regularMarketPrice);
-    if (price === null || price <= 0) return fail;
+    if (price === null || price <= 0) {
+      if (sameOrigin) {
+        const { fetchedAt: _fetchedAt, ...quote } = sameOrigin;
+        return quote;
+      }
+      return fail;
+    }
     const prevClose = numOrNull(chart.meta.previousClose);
     let change: number | null = null;
     let pct: number | null = null;
@@ -158,6 +242,26 @@ export const api = {
     startTime?: number;
     endTime?: number;
   }): Promise<KlinesResult> {
+    // Same-origin JSON first; filter the full series locally the way the
+    // Yahoo period1/period2 window + limit would have.
+    const sameOriginRows = await fetchSameOriginKlines(
+      args.symbol,
+      args.interval,
+    );
+    if (sameOriginRows) {
+      let rows = sameOriginRows;
+      if (args.startTime !== undefined && args.endTime !== undefined) {
+        rows = rows.filter((r) => {
+          const openMs = Number(r[0]);
+          return openMs >= args.startTime! && openMs <= args.endTime!;
+        });
+      }
+      const limited =
+        args.limit !== undefined ? rows.slice(-args.limit) : rows;
+      if (limited.length > 0) return { ok: true, rows: limited };
+      // Window not covered by the same-origin file: fall through to the
+      // direct/relay chain below.
+    }
     const params: Record<string, string> = { interval: args.interval };
     if (args.startTime !== undefined && args.endTime !== undefined) {
       params.period1 = String(Math.floor(args.startTime / 1000));
