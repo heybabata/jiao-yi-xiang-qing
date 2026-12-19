@@ -1,0 +1,497 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+/* 1:1 port of the original page stylesheet (trade.html on the Korea
+   server). Class names and values are unchanged; `body` becomes the
+   .trade-root wrapper so the space shell is untouched. The original is
+   light-only, so color-scheme is pinned to light. */
+
+:root {
+  color-scheme: light;
+  --bg: #ececec;
+  --surface: #ffffff;
+  --text: #111111;
+  --dim: #787878;
+  --border: #e6e6e6;
+  --accent: #0b5cab;
+  --on-accent: #ffffff;
+  --radius: 12px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+.trade-root {
+  background: #ececec;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  color: #111;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+.trade-root .phone {
+  max-width: 430px;
+  margin: 0 auto;
+  background: #fff;
+  min-height: 100vh;
+  padding: 0 17px 26px;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+}
+/* 顶栏 */
+.trade-root .topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 13px;
+}
+.trade-root .back {
+  position: absolute;
+  left: -5px;
+  top: 16px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 6px;
+}
+.trade-root .back svg {
+  display: block;
+}
+.trade-root .topbar h1 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  line-height: 1.35;
+}
+/* 成交摘要条 */
+.trade-root .fillbar {
+  display: flex;
+  align-items: center;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid #c8c8c8;
+  margin-top: 4px;
+}
+.trade-root .fillbar .chk {
+  flex: none;
+  width: 36px;
+  height: auto;
+  margin-right: 28px;
+  display: block;
+}
+.trade-root .fillbar .l1 {
+  font-size: 17px;
+  font-weight: 500;
+  color: #000;
+  line-height: 1.15;
+}
+.trade-root .fillbar .l2 {
+  font-size: 15px;
+  font-weight: 400;
+  color: #000;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+.trade-root .fillbar [contenteditable] {
+  outline: none;
+  border-radius: 4px;
+}
+.trade-root .fillbar [contenteditable]:focus {
+  background: #fff8ec;
+  box-shadow: 0 0 0 3px #ffe1a8;
+}
+/* 公司行 */
+.trade-root .company {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 15px;
+}
+.trade-root .company .cname {
+  font-size: 17px;
+  font-weight: 500;
+  color: #000;
+  line-height: 1.35;
+  padding-top: 1px;
+  outline: none;
+  border-radius: 4px;
+}
+.trade-root .company .cname:focus {
+  background: #fff8ec;
+  box-shadow: 0 0 0 3px #ffe1a8;
+}
+.trade-root .company img.co-logo {
+  max-width: 96px;
+  max-height: 47px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin-top: 6px;
+  margin-right: 10px;
+}
+/* 实时价 */
+.trade-root .quote {
+  margin-top: 2px;
+  position: relative;
+}
+.trade-root .qprice {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.trade-root .qprice .p {
+  font-size: 46px;
+  font-weight: 400;
+  color: #6a6b6f;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+}
+.trade-root .qprice .cur {
+  font-size: 10px;
+  color: #7a7b7f;
+}
+.trade-root .qchg {
+  margin-top: 13px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.trade-root .qchg .neg {
+  color: #da3637;
+  font-weight: 500;
+}
+.trade-root .qchg .pos {
+  color: #0a8a3f;
+  font-weight: 500;
+}
+.trade-root .qchg .today {
+  color: #000;
+  font-weight: 500;
+}
+.trade-root .flags {
+  margin-top: 7px;
+}
+.trade-root .flags img {
+  height: 17px;
+  width: auto;
+  display: block;
+}
+/* 手动股价编辑（原版用 prompt，沙箱内不可用，改为页内小框，语义一致） */
+.trade-root .manualbox {
+  position: absolute;
+  left: 0;
+  top: 52px;
+  z-index: 40;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  padding: 12px;
+  width: 260px;
+  max-width: calc(100vw - 34px);
+}
+.trade-root .manualbox label {
+  font-size: 13px;
+  color: #333;
+  display: block;
+  margin-bottom: 8px;
+}
+.trade-root .manualbox input {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  padding: 8px 9px;
+  font-size: 15px;
+  outline: none;
+  background: #fff;
+  box-sizing: border-box;
+}
+.trade-root .manualbox input:focus {
+  border-color: #f5a623;
+}
+.trade-root .manualbox .mbtns {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.trade-root .manualbox button {
+  border: 1px solid #e3e3e3;
+  background: #f7f7f7;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.trade-root .manualbox button:hover {
+  background: #ffe9bd;
+  border-color: #f5a623;
+}
+/* 明细行 */
+.trade-root .rows {
+  margin-top: 4px;
+}
+.trade-root .row {
+  display: flex;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid #e6e6e6;
+}
+.trade-root .row .lab {
+  width: 41%;
+  flex: none;
+  font-size: 17px;
+  font-weight: 400;
+  color: #3f4044;
+}
+.trade-root .row .val {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 500;
+  color: #000;
+  min-width: 0;
+  word-break: break-all;
+  line-height: 1.25;
+}
+.trade-root .row .val input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+.trade-root .row .val input:focus {
+  background: #fff8ec;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px #ffe1a8;
+}
+.trade-root .row .val [contenteditable] {
+  outline: none;
+  border-radius: 4px;
+  padding: 0 2px;
+  margin: 0 -2px;
+}
+.trade-root .row .val [contenteditable]:focus {
+  background: #fff8ec;
+  box-shadow: 0 0 0 3px #ffe1a8;
+}
+.trade-root .pricewrap {
+  position: relative;
+  display: block;
+}
+.trade-root .pricewrap input {
+  width: 100%;
+}
+.trade-root .daymenu {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 4px;
+  z-index: 30;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+  padding: 6px;
+  min-width: 250px;
+  display: block;
+}
+.trade-root .daymenu .dm-load,
+.trade-root .daymenu .dm-err {
+  font-size: 13px;
+  color: #888;
+  padding: 6px 8px;
+  font-weight: 400;
+}
+.trade-root .daymenu .dm-hd {
+  font-size: 12px;
+  color: #8a6d1f;
+  padding: 5px 8px 3px;
+  font-weight: 500;
+}
+.trade-root .daymenu .dm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: #fff;
+  cursor: pointer;
+  padding: 7px 8px;
+  border-radius: 6px;
+  font: inherit;
+}
+.trade-root .daymenu .dm-item:hover,
+.trade-root .daymenu .dm-item:active {
+  background: #fff4d9;
+}
+.trade-root .daymenu .dm-d {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+.trade-root .daymenu .dm-r {
+  text-align: right;
+}
+.trade-root .daymenu .dm-p {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+}
+.trade-root .daymenu .dm-t {
+  display: block;
+  font-size: 11px;
+  color: #888;
+  font-weight: 400;
+  margin-top: 1px;
+}
+.trade-root .exchwrap {
+  position: relative;
+  display: inline-block;
+}
+.trade-root .exchpick {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.trade-root .exchmenu {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 4px;
+  z-index: 30;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+  padding: 6px;
+  min-width: 150px;
+  display: block;
+}
+.trade-root .exchmenu .xm-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: #fff;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: #000;
+}
+.trade-root .exchmenu .xm-item:hover,
+.trade-root .exchmenu .xm-item:active {
+  background: #fff4d9;
+}
+.trade-root .exchmenu .xm-item.on {
+  color: #0b5cab;
+}
+/* 底部 */
+.trade-root .foot {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #787878;
+  line-height: 1.55;
+}
+.trade-root .foot .gfis {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.trade-root .foot .gfis img {
+  height: 14px;
+  width: auto;
+}
+/* 编辑面板（回单之外的辅助区） */
+.trade-root .panel {
+  max-width: 430px;
+  margin: 14px auto 30px;
+  background: #fff;
+  border: 1px dashed #c9c9c9;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.05);
+}
+.trade-root .panel h2 {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.trade-root .panel .tip {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+.trade-root .panel .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+.trade-root .panel label {
+  font-size: 12px;
+  color: #555;
+  display: block;
+  margin-bottom: 4px;
+}
+.trade-root .panel input,
+.trade-root .panel select {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  box-sizing: border-box;
+}
+.trade-root .panel input:focus,
+.trade-root .panel select:focus {
+  border-color: #f5a623;
+}
+.trade-root .panel .btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.trade-root .panel button {
+  border: 1px solid #e3e3e3;
+  background: #f7f7f7;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.trade-root .panel button:hover {
+  background: #ffe9bd;
+  border-color: #f5a623;
+}
+.trade-root .searchwrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+@media (max-width: 480px) {
+  .trade-root .phone {
+    box-shadow: none;
+  }
+  .trade-root .panel {
+    margin: 14px 10px 30px;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "股票模拟交易详情页，选 TSLA、NVDA、GOOGL、AVGO、SPCX 等公司，显示实时股价、成交明细、费用计算和近 7 天盘中最低价。",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "交易详情",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "jiao-yi-xiang-qing"
+}
